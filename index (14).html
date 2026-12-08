@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#8f1d24" />
+  <title>جمعية الأمل الثقافية قرقابو تيطاوين لخراص | Association Culturelle El Amel</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- QRCode Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Firebase Compat SDKs (Authentication + Cloud Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-alt: #f3ece2;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #e5dccf;
+      --primary: #8f1d24;
+      --primary-dark: #6b1218;
+      --gold: #c8962e;
+      --gold-light: #f4e4bc;
+      --emerald: #136f48;
+      --royal: #1d4ed8;
+      --danger: #b91c1c;
+      --shadow: 0 10px 30px rgba(28, 25, 23, 0.08);
+      --radius: 16px;
+      --font-ar: 'Cairo', sans-serif;
+      --font-lat: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #12100e;
+      --surface: #1c1917;
+      --surface-alt: #26221e;
+      --text: #f5f0e8;
+      --text-muted: #a8a29e;
+      --border: #36302a;
+      --primary: #c9343e;
+      --primary-dark: #9b1c24;
+      --gold: #eab308;
+      --gold-light: #3b2f14;
+      --emerald: #22c55e;
+      --royal: #60a5fa;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-ar);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.25s, color 0.25s;
+    }
+    html[dir="ltr"] body { font-family: var(--font-lat); }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      font-size: 0.85rem;
+      padding: 0.45rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .topbar-badges { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .cloud-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #4ade80;
+    }
+    .cloud-dot.local { background: #fbbf24; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--surface);
+      border-bottom: 2px solid var(--gold);
+      box-shadow: var(--shadow);
+      padding: 0.7rem 1.25rem;
+    }
+    .nav-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+    }
+    .brand-logo-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .brand-logo-wrap img, .brand-logo-wrap svg {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .brand-title h1 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-gold { background: var(--gold); color: #1c1917; border-color: var(--gold); }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .btn-whatsapp { background: #16a34a; color: #fff; border-color: #15803d; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+
+    /* Nav Tabs */
+    .nav-links {
+      max-width: 1360px;
+      margin: 0.65rem auto 0;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .nav-link {
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .nav-link.admin-only {
+      background: var(--gold-light);
+      color: var(--text);
+      border-color: var(--gold);
+    }
+    .nav-link.admin-only.active {
+      background: var(--gold);
+      color: #1c1917;
+    }
+
+    /* Layout & Sections */
+    .container {
+      max-width: 1320px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+    }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, #b47b1e 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 2.4rem 2rem;
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 2rem;
+      align-items: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.75rem;
+      border: 2px solid var(--gold);
+    }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+    }
+    .hero h2 { font-size: 1.85rem; font-weight: 900; margin-bottom: 0.65rem; }
+    .hero p { opacity: 0.94; font-size: 1.02rem; margin-bottom: 1.25rem; }
+    .hero-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    @media (max-width: 860px) { .hero-actions { justify-content: center; } }
+    .hero-emblem {
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 5px solid var(--gold);
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-emblem img, .hero-emblem svg { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--gold);
+      border-radius: 14px;
+      padding: 1.1rem;
+    }
+    html[dir="ltr"] .stat-box { border-right: 1px solid var(--border); border-left: 5px solid var(--gold); }
+    .stat-num { font-size: 1.8rem; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 0.86rem; color: var(--text-muted); font-weight: 700; }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+    .form-group label { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .form-control {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 1.2rem;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      background: var(--gold-light);
+      border-color: var(--primary);
+    }
+    .preview-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      margin-top: 0.65rem;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+    }
+    th { background: var(--surface-alt); font-weight: 800; color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-active, .badge-confirmed { background: #dcfce7; color: #166534; }
+    .badge-rejected, .badge-cancelled { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+
+    /* Digital Membership Card */
+    .id-card-preview {
+      max-width: 440px;
+      margin: 1rem auto;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #6b1218 0%, #8f1d24 58%, #b88424 100%);
+      color: #fff;
+      border: 3px solid #f4d078;
+      padding: 1.25rem;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .id-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.28);
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .id-card-logo {
+      width: 54px; height: 54px; border-radius: 50%;
+      border: 2px solid #f4d078; background: #fff; overflow: hidden; flex-shrink: 0;
+    }
+    .id-card-logo img, .id-card-logo svg { width: 100%; height: 100%; object-fit: cover; }
+    .id-card-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .id-member-photo {
+      width: 84px; height: 96px; border-radius: 12px;
+      border: 2px solid #f4d078; object-fit: cover; background: #fff; flex-shrink: 0;
+    }
+    .id-qr-box {
+      background: #fff;
+      padding: 6px;
+      border-radius: 10px;
+      width: 86px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Admin Subtabs */
+    .admin-tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .admin-tab {
+      padding: 0.48rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .admin-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+
+    /* Toast & Modal */
+    .toast-wrap {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      background: #1c1917;
+      color: #fff;
+      border-right: 4px solid var(--gold);
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      font-size: 0.88rem;
+      font-weight: 700;
+      max-width: 360px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      padding: 1.5rem;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: var(--surface-alt);
+    }
+
+    footer {
+      margin-top: 3rem;
+      background: var(--surface);
+      border-top: 2px solid var(--gold);
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-badges">
+      <span>جمعية الأمل الثقافية قرقابو تيطاوين لخراص — ولاية أدرار</span>
+      <span class="cloud-pill" id="cloudStatusPill">
+        <span class="cloud-dot local" id="cloudStatusDot"></span>
+        <span id="cloudStatusText">جاري الاتصال بالسحابة...</span>
+      </span>
+    </div>
+    <div class="topbar-badges">
+      <span>واتساب الحجوزات: <strong dir="ltr">0673788284</strong> | <strong dir="ltr">0696061765</strong></span>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="navigateTo('home')">
+        <div class="brand-logo-wrap" id="navLogoContainer"></div>
+        <div class="brand-title">
+          <h1 id="navAssocName">جمعية الأمل الثقافية قرقابو تيطاوين لخراص</h1>
+          <span id="navAssocSub">Association Culturelle El Amel - Gargaou Titawin Lekhrass</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <select id="langSelect" class="btn btn-sm" onchange="setLanguage(this.value)" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+        <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">🌓 المظهر</button>
+        <button class="btn btn-sm btn-primary" onclick="openAuthModal()" id="authActionBtn">🔐 تسجيل الدخول</button>
+        <button class="btn btn-sm btn-danger" onclick="logoutUser()" id="logoutBtn" style="display:none;">خروج</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-links" id="mainNav">
+      <button class="nav-link active" data-sec="home" onclick="navigateTo('home')" data-i18n="nav_home">الرئيسية</button>
+      <button class="nav-link" data-sec="about" onclick="navigateTo('about')" data-i18n="nav_about">من نحن</button>
+      <button class="nav-link" data-sec="heritage" onclick="navigateTo('heritage')" data-i18n="nav_heritage">تراث القرقابو</button>
+      <button class="nav-link" data-sec="news" onclick="navigateTo('news')" data-i18n="nav_news">الأخبار</button>
+      <button class="nav-link" data-sec="activities" onclick="navigateTo('activities')" data-i18n="nav_activities">الأنشطة</button>
+      <button class="nav-link" data-sec="events" onclick="navigateTo('events')" data-i18n="nav_events">الفعاليات</button>
+      <button class="nav-link" data-sec="gallery" onclick="navigateTo('gallery')" data-i18n="nav_gallery">المعرض</button>
+      <button class="nav-link" data-sec="booking" onclick="navigateTo('booking')" data-i18n="nav_booking">حجز الفرقة</button>
+      <button class="nav-link" data-sec="join" onclick="navigateTo('join')" data-i18n="nav_join">الانضمام للجمعية</button>
+      <button class="nav-link" data-sec="verify" onclick="navigateTo('verify')" data-i18n="nav_verify">التحقق من البطاقة</button>
+      <button class="nav-link" data-sec="contact" onclick="navigateTo('contact')" data-i18n="nav_contact">تواصل معنا</button>
+      <button class="nav-link" data-sec="memberPortal" onclick="navigateTo('memberPortal')" id="navMemberPortal" style="display:none;">فضاء العضو</button>
+      <button class="nav-link admin-only" data-sec="adminPanel" onclick="navigateTo('adminPanel')" id="navAdminPanel" style="display:none;">لوحة التحكم والإشراف</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. HOME -->
+    <section id="sec-home" class="section active">
+      <div class="hero">
+        <div>
+          <h2 id="heroTitle">جمعية الأمل الثقافية قرقابو تيطاوين لخراص</h2>
+          <p id="heroDesc">صون التراث التواتي الأصيل وفن القرقابو العريق، وتنشيط المحافل الثقافية والمهرجانات الوطنية والدولية بروح الإبداع والالتزام.</p>
+          <div class="hero-actions">
+            <button class="btn btn-gold" onclick="navigateTo('booking')">🥁 احجز الفرقة الآن</button>
+            <button class="btn" style="background:#fff;color:#1c1917;" onclick="navigateTo('join')">🪪 طلب الانضمام للجمعية</button>
+            <button class="btn" style="background:rgba(255,255,255,0.16);color:#fff;border-color:#fff;" onclick="navigateTo('verify')">🔍 التحقق من بطاقة عضو</button>
+          </div>
+        </div>
+        <div class="hero-emblem" id="heroLogoContainer"></div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:1.5rem;">
+        <div class="stat-box">
+          <div class="stat-num" id="statMembersCount">0</div>
+          <div class="stat-label">الأعضاء المعتمدون</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statEventsCount">0</div>
+          <div class="stat-label">الفعاليات والعروض</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statNewsCount">0</div>
+          <div class="stat-label">الأخبار والمنشورات</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">آخر الأخبار والإعلانات</h3>
+            <button class="btn btn-sm" onclick="navigateTo('news')">عرض الكل</button>
+          </div>
+          <div id="homeNewsList" class="empty-state">لا توجد أخبار منشورة حالياً. ستظهر هنا فور إضافتها من لوحة الإدارة.</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">الفعاليات القادمة</h3>
+            <button class="btn btn-sm" onclick="navigateTo('events')">التقويم الكامل</button>
+          </div>
+          <div id="homeEventsList" class="empty-state">لا توجد فعاليات مجدولة حالياً.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABOUT -->
+    <section id="sec-about" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">من نحن — جمعية الأمل الثقافية قرقابو تيطاوين لخراص</h2>
+        </div>
+        <p style="margin-bottom:1rem;">
+          تُعنى <strong>جمعية الأمل الثقافية قرقابو تيطاوين لخراص</strong> بالحفاظ على الموروث الثقافي والفني لمنطقة توات وتيطاوين لخراص بولاية أدرار، ونقل فن القرقابو الأصيل للأجيال الصاعدة عبر التكوين، المهرجانات، والتبادل الثقافي.
+        </p>
+        <div class="grid-3">
+          <div class="stat-box">
+            <strong>الرسالة الثقافية</strong>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">إحياء التراث الشعبي التواتي وتوثيق الإيقاعات والأهازيج التقليدية.</p>
+          </div>
+          <div class="stat-box">
+            <strong>التكوين والتأطير</strong>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">تأطير الشباب والناشئة على فنون الأداء الجماعي والانضباط الفني.</p>
+          </div>
+          <div class="stat-box">
+            <strong>القنوات الرسمية</strong>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">حضور رسمي عبر المنصة الرقمية، فيسبوك، ويوتيوب للتعريف بأنشطة الجمعية.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HERITAGE -->
+    <section id="sec-heritage" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">تراث القرقابو وتيطاوين لخراص</h2>
+        </div>
+        <p style="margin-bottom:1rem;">
+          يمثل فن <strong>القرقابو</strong> أحد أعرق التعبيرات الموسيقية والإيقاعية في الجنوب الجزائري ومنطقة توات، حيث تمتزج الصنجات الحديدية (القراقب) مع الطبل والأداء الجماعي في لوحة فنية ترمز للفرح والهوية والانتماء.
+        </p>
+        <div class="grid-2">
+          <div class="stat-box">
+            <strong>الآلات التقليدية</strong>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">القراقب الحديدية المصنوعة يدوياً والطبل الكبير بإيقاعاته المتوارثة.</p>
+          </div>
+          <div class="stat-box">
+            <strong>اللباس والرمزية</strong>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.35rem;">الزي التقليدي الصحراوي الأصيل الذي يعكس أصالة تيطاوين لخراص.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NEWS -->
+    <section id="sec-news" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">الأخبار والبيانات الرسمية</h2>
+        </div>
+        <div id="newsContainer" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 5. ACTIVITIES -->
+    <section id="sec-activities" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">الأنشطة والبرامج التكوينية</h2>
+        </div>
+        <div id="activitiesContainer" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 6. EVENTS -->
+    <section id="sec-events" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">الفعاليات والمهرجانات</h2>
+        </div>
+        <div id="eventsContainer" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 7. GALLERY -->
+    <section id="sec-gallery" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">معرض الصور والفيديوهات (YouTube)</h2>
+        </div>
+        <div id="galleryContainer" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 8. BOOKING -->
+    <section id="sec-booking" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">طلب حجز الفرقة الفنية</h2>
+          <span class="badge badge-info">تنبيه فوري للإدارة + واتساب</span>
+        </div>
+        <form id="bookingForm" onsubmit="submitBooking(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>صفة صاحب الطلب *</label>
+              <select class="form-control" id="bkClientType" required>
+                <option value="مؤسسة / هيئة رسمية">مؤسسة / هيئة رسمية</option>
+                <option value="جمعية / منظم مهرجان">جمعية / منظم مهرجان</option>
+                <option value="مواطن / مناسبة خاصة">مواطن / مناسبة خاصة</option>
+                <option value="وكالة سياحية / فندق">وكالة سياحية / فندق</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الاسم الكامل أو اسم الجهة *</label>
+              <input type="text" class="form-control" id="bkClientName" required placeholder="أدخل الاسم الكامل أو اسم المؤسسة" />
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف (واتساب) *</label>
+              <input type="tel" class="form-control" id="bkPhone" required placeholder="06XXXXXXXX" />
+            </div>
+            <div class="form-group">
+              <label>نوع المناسبة / العرض *</label>
+              <input type="text" class="form-control" id="bkEventType" required placeholder="مهرجان، حفل رسمي، استقبال، مناسبة..." />
+            </div>
+            <div class="form-group">
+              <label>تاريخ المناسبة *</label>
+              <input type="date" class="form-control" id="bkEventDate" required />
+            </div>
+            <div class="form-group">
+              <label>التوقيت والمدة التقريبية *</label>
+              <input type="text" class="form-control" id="bkEventTime" required placeholder="مثال: 17:00 - ساعتان" />
+            </div>
+            <div class="form-group">
+              <label>مكان إقامة المناسبة (الولاية / البلدية) *</label>
+              <input type="text" class="form-control" id="bkLocation" required placeholder="أدرار / تيطاوين لخراص..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ملاحظات وتفاصيل إضافية</label>
+            <textarea class="form-control" id="bkNotes" rows="3" placeholder="أي تفاصيل إضافية تخص البرنامج أو الاستقبال..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">📩 إرسال طلب الحجز وإشعار الإدارة</button>
+        </form>
+
+        <!-- Booking Receipt & WhatsApp Instant Dispatch -->
+        <div id="bookingReceiptBox" class="card" style="display:none;margin-top:1.25rem;border:2px solid var(--emerald);background:var(--surface-alt);">
+          <h3 style="color:var(--emerald);margin-bottom:0.5rem;">✅ تم تسجيل طلب الحجز وإرسال التنبيه للإدارة بنجاح</h3>
+          <p id="bookingReceiptSummary" style="font-size:0.9rem;margin-bottom:0.85rem;"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            <a id="waLink1" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">📲 إرسال عبر واتساب (0673788284)</a>
+            <a id="waLink2" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">📲 إرسال عبر واتساب (0696061765)</a>
+            <button type="button" class="btn" onclick="copyBookingWhatsAppText()">📋 نسخ نص الحجز</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. JOIN / MEMBERSHIP REGISTRATION -->
+    <section id="sec-join" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">طلب الانضمام إلى الجمعية</h2>
+          <span class="badge badge-pending">يُفعَّل بعد موافقة الإدارة</span>
+        </div>
+        <form id="joinForm" onsubmit="submitMembershipRequest(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>الاسم *</label>
+              <input type="text" class="form-control" id="jnFirstName" required />
+            </div>
+            <div class="form-group">
+              <label>اللقب *</label>
+              <input type="text" class="form-control" id="jnLastName" required />
+            </div>
+            <div class="form-group">
+              <label>تاريخ الميلاد *</label>
+              <input type="date" class="form-control" id="jnBirthDate" required />
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف (يُستخدم لتسجيل الدخول) *</label>
+              <input type="tel" class="form-control" id="jnPhone" required placeholder="06XXXXXXXX" />
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني (اختياري)</label>
+              <input type="email" class="form-control" id="jnEmail" placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور لحساب العضو *</label>
+              <input type="password" class="form-control" id="jnPassword" required minlength="6" placeholder="6 أحرف على الأقل" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>الصورة الشخصية للعضو (رفع مباشر من الجهاز لبطاقة العضوية)</label>
+            <div class="dropzone" id="joinPhotoDropzone" onclick="document.getElementById('jnPhotoInput').click()">
+              <p>📷 اضغط هنا لاختيار صورتك الشخصية أو اسحبها وأفلتها هنا (PNG / JPG / WEBP)</p>
+              <input type="file" id="jnPhotoInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleMemberPhotoUpload(this.files[0], 'join')" />
+              <img id="jnPhotoPreview" class="preview-thumb" style="display:none;" alt="معاينة الصورة" />
+            </div>
+            <button type="button" id="jnPhotoClearBtn" class="btn btn-sm btn-danger" style="display:none;width:fit-content;margin-top:0.4rem;" onclick="clearUploadedPhoto('join')">حذف الصورة</button>
+          </div>
+
+          <button type="submit" class="btn btn-primary">📝 إرسال طلب الانضمام</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 10. VERIFY CARD -->
+    <section id="sec-verify" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">التحقق الرسمي من بطاقة العضوية (QR / رقم العضوية)</h2>
+        </div>
+        <div class="form-grid" style="align-items:end;">
+          <div class="form-group">
+            <label>أدخل رقم العضوية</label>
+            <input type="text" class="form-control" id="verifyInput" placeholder="مثال: AMEL-2026-0001" />
+          </div>
+          <div class="form-group">
+            <button type="button" class="btn btn-primary" onclick="verifyMembershipByNumber()">🔍 تحقق الآن</button>
+          </div>
+        </div>
+        <div id="verifyResultBox" style="margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- 11. CONTACT -->
+    <section id="sec-contact" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">تواصل مع إدارة الجمعية</h2>
+        </div>
+        <div class="grid-2">
+          <div>
+            <p style="margin-bottom:0.75rem;"><strong>المقر:</strong> تيطاوين لخراص — ولاية أدرار، الجزائر</p>
+            <p style="margin-bottom:0.75rem;"><strong>هواتف وواتساب الإدارة:</strong> <span dir="ltr">0673788284</span> / <span dir="ltr">0696061765</span></p>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;">
+              <a href="https://wa.me/213673788284" target="_blank" rel="noopener" class="btn btn-whatsapp">واتساب 0673788284</a>
+              <a href="https://wa.me/213696061765" target="_blank" rel="noopener" class="btn btn-whatsapp">واتساب 0696061765</a>
+            </div>
+          </div>
+          <form onsubmit="submitPublicContact(event)">
+            <div class="form-group">
+              <label>الاسم الكامل *</label>
+              <input type="text" class="form-control" id="ctName" required />
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف *</label>
+              <input type="tel" class="form-control" id="ctPhone" required />
+            </div>
+            <div class="form-group">
+              <label>الرسالة *</label>
+              <textarea class="form-control" id="ctMessage" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">إرسال الرسالة</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. MEMBER PORTAL -->
+    <section id="sec-memberPortal" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">الفضاء الشخصي للعضو</h2>
+            <span class="badge badge-active" id="mpStatusBadge">نشط</span>
+          </div>
+          <div id="mpInfoBox" style="margin-bottom:1rem;"></div>
+
+          <h4 style="margin:1rem 0 0.5rem;color:var(--primary);">تحديث الصورة الشخصية والبيانات</h4>
+          <div class="dropzone" onclick="document.getElementById('mpPhotoInput').click()">
+            <p>📷 رفع صورة شخصية جديدة للبطاقة</p>
+            <input type="file" id="mpPhotoInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleMemberPhotoUpload(this.files[0], 'portal')" />
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+            <button class="btn btn-sm btn-primary" onclick="savePortalPhoto()">💾 حفظ الصورة في البطاقة</button>
+            <button class="btn btn-sm" onclick="promptChangePassword()">🔑 تغيير كلمة المرور</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">بطاقة العضوية الرقمية</h2>
+          </div>
+          <div id="memberCardRenderArea"></div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-top:1rem;">
+            <button class="btn btn-primary" onclick="downloadMemberCardPNG()">🖼️ تحميل البطاقة PNG</button>
+            <button class="btn btn-gold" onclick="printMemberCardPDF()">🖨️ طباعة / حفظ PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. ADMIN & SUPERVISOR PANEL -->
+    <section id="sec-adminPanel" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">لوحة التحكم والإشراف الإداري</h2>
+          <span class="badge badge-info" id="adminRoleBadge">المدير العام</span>
+        </div>
+
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('tabRequests', this)">طلبات الانضمام (<span id="badgeReqCount">0</span>)</button>
+          <button class="admin-tab" onclick="switchAdminTab('tabMembers', this)">الأعضاء والبطاقات</button>
+          <button class="admin-tab" onclick="switchAdminTab('tabBookings', this)">حجوزات الفرقة (<span id="badgeBkCount">0</span>)</button>
+          <button class="admin-tab" onclick="switchAdminTab('tabContent', this)">إدارة المحتوى</button>
+          <button class="admin-tab" onclick="switchAdminTab('tabMessages', this)">الرسائل والتنبيهات (<span id="badgeMsgCount">0</span>)</button>
+          <button class="admin-tab" onclick="switchAdminTab('tabBranding', this)">الشعار والإعدادات السحابية</button>
+        </div>
+
+        <!-- TAB: MEMBERSHIP REQUESTS -->
+        <div id="tabRequests" class="admin-pane active">
+          <div id="adminRequestsList"></div>
+        </div>
+
+        <!-- TAB: MEMBERS -->
+        <div id="tabMembers" class="admin-pane">
+          <div id="adminMembersList"></div>
+        </div>
+
+        <!-- TAB: BOOKINGS -->
+        <div id="tabBookings" class="admin-pane">
+          <div id="adminBookingsList"></div>
+        </div>
+
+        <!-- TAB: CONTENT -->
+        <div id="tabContent" class="admin-pane">
+          <form onsubmit="addPublicContentItem(event)" style="margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>القسم</label>
+                <select class="form-control" id="cntCategory">
+                  <option value="news">الأخبار</option>
+                  <option value="activities">الأنشطة</option>
+                  <option value="events">الفعاليات</option>
+                  <option value="gallery">المعرض (صورة أو رابط يوتيوب)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>العنوان *</label>
+                <input type="text" class="form-control" id="cntTitle" required />
+              </div>
+              <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" class="form-control" id="cntDate" />
+              </div>
+              <div class="form-group">
+                <label>رابط يوتيوب أو صورة (اختياري)</label>
+                <input type="url" class="form-control" id="cntMediaUrl" placeholder="https://youtube.com/..." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>المحتوى / الوصف *</label>
+              <textarea class="form-control" id="cntBody" rows="2" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">➕ نشر المحتوى</button>
+          </form>
+          <div id="adminContentList"></div>
+        </div>
+
+        <!-- TAB: MESSAGES & NOTIFICATIONS -->
+        <div id="tabMessages" class="admin-pane">
+          <div id="adminMessagesList"></div>
+        </div>
+
+        <!-- TAB: BRANDING & FIREBASE CONFIG -->
+        <div id="tabBranding" class="admin-pane">
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:0.75rem;">شعار الجمعية الرسمي</h3>
+              <div class="dropzone" onclick="document.getElementById('adminLogoInput').click()">
+                <p>🖼️ اضغط لرفع شعار جديد للجمعية أو اسحبه هنا</p>
+                <input type="file" id="adminLogoInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" onchange="handleAdminLogoUpload(this.files[0])" />
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem;">
+                <button type="button" class="btn btn-sm" onclick="restoreDefaultLogo()">🔄 استعادة الشعار الدائري الرسمي</button>
+              </div>
+
+              <h4 style="margin:1.25rem 0 0.5rem;color:var(--primary);">أرقام واتساب استقبال الحجوزات</h4>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>الرقم الأول</label>
+                  <input type="text" class="form-control" id="setWa1" value="0673788284" />
+                </div>
+                <div class="form-group">
+                  <label>الرقم الثاني</label>
+                  <input type="text" class="form-control" id="setWa2" value="0696061765" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveWhatsAppNumbers()">💾 حفظ أرقام الواتساب</button>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:0.75rem;">إعدادات الربط السحابي (Firebase Config)</h3>
+              <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.75rem;">
+                بيانات مشروعك السحابي <strong>alamal-cultural-association</strong> مدمجة ومفعّلة تلقائياً، ويمكنك تحديثها من هنا عند الحاجة:
+              </p>
+              <div class="form-group">
+                <label>API Key</label>
+                <input type="text" class="form-control" id="fbApiKey" placeholder="AIzaSy..." />
+              </div>
+              <div class="form-group">
+                <label>Auth Domain</label>
+                <input type="text" class="form-control" id="fbAuthDomain" placeholder="project-id.firebaseapp.com" />
+              </div>
+              <div class="form-group">
+                <label>Project ID</label>
+                <input type="text" class="form-control" id="fbProjectId" placeholder="project-id" />
+              </div>
+              <div class="form-group">
+                <label>Storage Bucket</label>
+                <input type="text" class="form-control" id="fbStorageBucket" placeholder="project-id.firebasestorage.app" />
+              </div>
+              <div class="form-group">
+                <label>Messaging Sender ID</label>
+                <input type="text" class="form-control" id="fbSenderId" placeholder="1234567890" />
+              </div>
+              <div class="form-group">
+                <label>App ID</label>
+                <input type="text" class="form-control" id="fbAppId" placeholder="1:123456:web:abcdef" />
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald" onclick="saveAndConnectFirebase()">☁️ حفظ وتفعيل الربط السحابي</button>
+                <button type="button" class="btn btn-sm" onclick="resetFirebaseConfig()">فصل الربط</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title">تسجيل الدخول إلى المنصة</h3>
+        <button class="btn btn-sm" onclick="closeAuthModal()">✕</button>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label>رقم الهاتف أو البريد الإلكتروني *</label>
+          <input type="text" class="form-control" id="loginIdentifier" required placeholder="06XXXXXXXX أو البريد الإلكتروني" />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور *</label>
+          <input type="password" class="form-control" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
+      </form>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.85rem;">
+        * يمكن للأعضاء الدخول برقم الهاتف وكلمة المرور، وللإدارة بالبريد الإلكتروني وكلمة المرور.
+      </p>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <footer>
+    <p><strong>جمعية الأمل الثقافية قرقابو تيطاوين لخراص</strong> — Association Culturelle El Amel - Gargaou Titawin Lekhrass</p>
+    <p style="margin-top:0.35rem;">جميع الحقوق محفوظة © 2026</p>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       1. OFFICIAL CIRCULAR EMBLEM SVG
+       ========================================================================= */
+    const DEFAULT_EMBLEM_SVG = `
+      <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="skyGrad" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </radialGradient>
+          <linearGradient id="ringRed" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#b91c1c"/>
+            <stop offset="50%" stop-color="#8f1d24"/>
+            <stop offset="100%" stop-color="#5c0d12"/>
+          </linearGradient>
+        </defs>
+        <circle cx="150" cy="150" r="146" fill="url(#ringRed)" stroke="#eab308" stroke-width="6"/>
+        <circle cx="150" cy="150" r="106" fill="url(#skyGrad)" stroke="#eab308" stroke-width="4"/>
+        <!-- Dunes -->
+        <path d="M46 185 Q110 155 170 182 T254 180 L254 220 A106 106 0 0 1 46 220 Z" fill="#d97706"/>
+        <path d="M52 198 Q135 175 248 202 L248 228 A106 106 0 0 1 52 228 Z" fill="#92400e"/>
+        <!-- Palm Tree -->
+        <rect x="145" y="112" width="10" height="72" rx="3" fill="#451a03"/>
+        <path d="M150 114 C122 92, 96 102, 86 120 C112 112, 132 114, 150 118 Z" fill="#15803d"/>
+        <path d="M150 114 C178 92, 204 102, 214 120 C188 112, 168 114, 150 118 Z" fill="#166534"/>
+        <path d="M150 112 C125 78, 102 82, 92 96 C116 94, 134 102, 150 114 Z" fill="#22c55e"/>
+        <path d="M150 112 C175 78, 198 82, 208 96 C184 94, 166 102, 150 114 Z" fill="#15803d"/>
+        <!-- Drum & Qraqeb -->
+        <ellipse cx="122" cy="186" rx="22" ry="15" fill="#78350f" stroke="#fde047" stroke-width="2.5"/>
+        <ellipse cx="122" cy="182" rx="20" ry="9" fill="#fef3c7"/>
+        <circle cx="176" cy="176" r="10" fill="#1c1917" stroke="#eab308" stroke-width="2"/>
+        <circle cx="192" cy="186" r="10" fill="#1c1917" stroke="#eab308" stroke-width="2"/>
+        <rect x="179" y="177" width="11" height="5" transform="rotate(35 179 177)" fill="#eab308"/>
+        <!-- Circular Labels -->
+        <text x="150" y="31" text-anchor="middle" fill="#86efac" font-family="Cairo, sans-serif" font-weight="900" font-size="14">جمعية الأمل الثقافية</text>
+        <text x="150" y="280" text-anchor="middle" fill="#fde047" font-family="Cairo, sans-serif" font-weight="800" font-size="13">قرقابو تيطاوين لخراص</text>
+        <polygon points="28,150 35,143 42,150 35,157" fill="#3b82f6" stroke="#eab308" stroke-width="1.5"/>
+        <polygon points="258,150 265,143 272,150 265,157" fill="#3b82f6" stroke="#eab308" stroke-width="1.5"/>
+      </svg>
+    `;
+
+    /* =========================================================================
+       2. STORAGE & STATE (CLEAN DEFAULT STATE + EMBEDDED FIREBASE CONFIG)
+       ========================================================================= */
+    const STORAGE_KEY = "amel_tawat_platform_v2";
+    const FB_CFG_KEY = "amel_tawat_firebase_cfg_v1";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDIHIOFJRyjCmqRFGC0gbo_EhnAJh9sQfg",
+      authDomain: "alamal-cultural-association.firebaseapp.com",
+      projectId: "alamal-cultural-association",
+      storageBucket: "alamal-cultural-association.firebasestorage.app",
+      messagingSenderId: "884159903912",
+      appId: "1:884159903912:web:8408fcb2ae417298b8aa9d",
+      measurementId: "G-GLPRS5VJ0F"
+    };
+
+    const defaultState = {
+      lang: "ar",
+      theme: "light",
+      logoDataUrl: "",
+      wa1: "0673788284",
+      wa2: "0696061765",
+      currentUser: null,
+      users: [],
+      membershipRequests: [],
+      bookings: [],
+      content: [],
+      messages: [],
+      notifications: []
+    };
+
+    let state = loadState();
+    let tempJoinPhoto = "";
+    let tempPortalPhoto = "";
+    let lastBookingWaText = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (_) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        showToast("⚠️ مساحة التخزين المحلية ممتلئة؛ البيانات السحابية محفوظة في Firestore.");
+      }
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    /* =========================================================================
+       3. FIREBASE CLOUD BRIDGE (AUTH + CLOUD FIRESTORE)
+       ========================================================================= */
+    const AMEL_CLOUD = {
+      enabled: false,
+      auth: null,
+      db: null,
+      unsubs: [],
+
+      getConfig() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "null");
+          if (saved && saved.apiKey && !saved.apiKey.includes("YOUR_")) return saved;
+        } catch (_) {}
+        if (DEFAULT_FIREBASE_CONFIG.apiKey && !DEFAULT_FIREBASE_CONFIG.apiKey.includes("YOUR_")) {
+          return DEFAULT_FIREBASE_CONFIG;
+        }
+        return null;
+      },
+
+      init() {
+        const cfg = this.getConfig();
+        if (!cfg || !window.firebase) {
+          this.enabled = false;
+          updateCloudBadge(false);
+          return false;
+        }
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(cfg);
+          }
+          this.auth = firebase.auth();
+          this.db = firebase.firestore();
+          this.enabled = true;
+          updateCloudBadge(true, cfg.projectId);
+          this.bindAuthListener();
+          this.bindRealtimeCollections();
+          return true;
+        } catch (err) {
+          this.enabled = false;
+          updateCloudBadge(false);
+          return false;
+        }
+      },
+
+      clearListeners() {
+        this.unsubs.forEach((u) => { try { if (typeof u === "function") u(); } catch (_) {} });
+        this.unsubs = [];
+      },
+
+      phoneToAuthEmail(identifier) {
+        const clean = String(identifier || "").trim();
+        if (clean.includes("@")) return clean;
+        const digits = clean.replace(/\D+/g, "");
+        return `${digits}@amel-tawat.dz`;
+      },
+
+      async signIn(identifier, password) {
+        const email = this.phoneToAuthEmail(identifier);
+        const cred = await this.auth.signInWithEmailAndPassword(email, password);
+        const uid = cred.user.uid;
+        const snap = await this.db.collection("users").doc(uid).get();
+        if (!snap.exists) {
+          return {
+            uid,
+            email: cred.user.email,
+            firstName: "مستخدم",
+            lastName: "",
+            role: "member",
+            status: "pending"
+          };
+        }
+        return { id: uid, uid, ...snap.data() };
+      },
+
+      async signOut() {
+        if (this.auth) {
+          try { await this.auth.signOut(); } catch (_) {}
+        }
+      },
+
+      async registerMember(memberObj, password) {
+        const authEmail = this.phoneToAuthEmail(memberObj.phone || memberObj.email);
+        const cred = await this.auth.createUserWithEmailAndPassword(authEmail, password);
+        const uid = cred.user.uid;
+        const docData = {
+          uid,
+          firstName: memberObj.firstName,
+          lastName: memberObj.lastName,
+          birthDate: memberObj.birthDate,
+          phone: memberObj.phone,
+          email: memberObj.email || authEmail,
+          photo: memberObj.photo || "",
+          role: "member",
+          status: "pending",
+          position: "عضو جديد",
+          membershipNumber: "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await this.db.collection("users").doc(uid).set(docData);
+        await this.db.collection("membershipRequests").doc(uid).set({ ...docData, requestId: uid });
+        await this.db.collection("notifications").add({
+          title: "طلب انضمام جديد",
+          message: `تقدم ${docData.firstName} ${docData.lastName} (${docData.phone}) بطلب عضوية.`,
+          type: "membership",
+          read: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return docData;
+      },
+
+      async syncBooking(booking) {
+        if (!this.enabled) return;
+        const ref = this.db.collection("bookings").doc(booking.id);
+        await ref.set({
+          ...booking,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await this.db.collection("notifications").add({
+          title: "طلب حجز فرقة جديد",
+          message: `حجز جديد من ${booking.clientName} (${booking.phone}) بتاريخ ${booking.eventDate}`,
+          type: "booking",
+          read: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await this.db.collection("messages").add({
+          senderName: booking.clientName,
+          phone: booking.phone,
+          subject: "طلب حجز فرقة",
+          body: `نوع المناسبة: ${booking.eventType} | التاريخ: ${booking.eventDate} | المكان: ${booking.location}`,
+          status: "new",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      },
+
+      async syncSettings() {
+        if (!this.enabled) return;
+        await this.db.collection("settings").doc("platform").set({
+          logoDataUrl: state.logoDataUrl || "",
+          wa1: state.wa1,
+          wa2: state.wa2,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      },
+
+      bindAuthListener() {
+        const u = this.auth.onAuthStateChanged(async (user) => {
+          if (!user) return;
+          try {
+            const snap = await this.db.collection("users").doc(user.uid).get();
+            if (snap.exists) {
+              state.currentUser = { id: user.uid, uid: user.uid, ...snap.data() };
+              saveState();
+              renderAll();
+            }
+          } catch (_) {}
+        });
+        this.unsubs.push(u);
+      },
+
+      bindRealtimeCollections() {
+        const listen = (col, setter) => {
+          const u = this.db.collection(col).onSnapshot((snap) => {
+            setter(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+            saveState();
+            renderAll();
+          }, () => {});
+          this.unsubs.push(u);
+        };
+
+        const uSet = this.db.collection("settings").doc("platform").onSnapshot((doc) => {
+          if (doc.exists) {
+            const data = doc.data();
+            if (typeof data.logoDataUrl === "string") state.logoDataUrl = data.logoDataUrl;
+            if (data.wa1) state.wa1 = data.wa1;
+            if (data.wa2) state.wa2 = data.wa2;
+            saveState();
+            renderBranding();
+          }
+        }, () => {});
+        this.unsubs.push(uSet);
+
+        listen("users", (items) => { state.users = items; });
+        listen("membershipRequests", (items) => { state.membershipRequests = items; });
+        listen("bookings", (items) => { state.bookings = items; });
+        listen("publicContent", (items) => { state.content = items; });
+        listen("messages", (items) => { state.messages = items; });
+      }
+    };
+
+    function updateCloudBadge(isOnline, projectId = "") {
+      const dot = document.getElementById("cloudStatusDot");
+      const txt = document.getElementById("cloudStatusText");
+      if (isOnline) {
+        dot.classList.remove("local");
+        txt.textContent = `متصل بالسحابة (${projectId})`;
+      } else {
+        dot.classList.add("local");
+        txt.textContent = "وضع محلي نشط";
+      }
+    }
+
+    function saveAndConnectFirebase() {
+      const cfg = {
+        apiKey: document.getElementById("fbApiKey").value.trim(),
+        authDomain: document.getElementById("fbAuthDomain").value.trim(),
+        projectId: document.getElementById("fbProjectId").value.trim(),
+        storageBucket: document.getElementById("fbStorageBucket").value.trim(),
+        messagingSenderId: document.getElementById("fbSenderId").value.trim(),
+        appId: document.getElementById("fbAppId").value.trim()
+      };
+      if (!cfg.apiKey || !cfg.projectId) {
+        return showToast("⚠️ يرجى إدخال API Key و Project ID على الأقل.");
+      }
+      localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+      AMEL_CLOUD.clearListeners();
+      const ok = AMEL_CLOUD.init();
+      showToast(ok ? "✅ تم تفعيل الربط السحابي بـ Firebase بنجاح." : "⚠️ تعذر التهيئة؛ تأكد من صحة البيانات.");
+    }
+
+    function resetFirebaseConfig() {
+      localStorage.removeItem(FB_CFG_KEY);
+      AMEL_CLOUD.clearListeners();
+      AMEL_CLOUD.enabled = false;
+      updateCloudBadge(false);
+      showToast("تم فصل الربط السحابي والعودة للوضع المحلي.");
+    }
+
+    /* =========================================================================
+       4. IMAGE COMPRESSION & LOGO / MEMBER PHOTO UPLOADS
+       ========================================================================= */
+    function compressImageToDataUrl(file, maxWidth = 520, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) return reject(new Error("INVALID"));
+        if (file.type === "image/svg+xml") {
+          const r = new FileReader();
+          r.onload = (e) => resolve(e.target.result);
+          r.onerror = reject;
+          return r.readAsDataURL(file);
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/png", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAdminLogoUpload(file) {
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 420, 0.85);
+        state.logoDataUrl = dataUrl;
+        saveState();
+        renderBranding();
+        await AMEL_CLOUD.syncSettings();
+        showToast("✅ تم تحديث شعار الجمعية عبر المنصة.");
+      } catch (_) {
+        showToast("⚠️ تعذر قراءة ملف الشعار.");
+      }
+    }
+
+    async function restoreDefaultLogo() {
+      state.logoDataUrl = "";
+      saveState();
+      renderBranding();
+      await AMEL_CLOUD.syncSettings();
+      showToast("🔄 تمت استعادة الشعار الدائري الرسمي للجمعية.");
+    }
+
+    async function handleMemberPhotoUpload(file, target) {
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 420, 0.82);
+        if (target === "join") {
+          tempJoinPhoto = dataUrl;
+          const prev = document.getElementById("jnPhotoPreview");
+          prev.src = dataUrl;
+          prev.style.display = "inline-block";
+          document.getElementById("jnPhotoClearBtn").style.display = "inline-flex";
+        } else {
+          tempPortalPhoto = dataUrl;
+          showToast("📷 تم تجهيز الصورة الجديدة. اضغط على «حفظ الصورة في البطاقة» لاعتمادها.");
+        }
+      } catch (_) {
+        showToast("⚠️ يرجى اختيار صورة صالحة (PNG / JPG / WEBP).");
+      }
+    }
+
+    function clearUploadedPhoto(target) {
+      if (target === "join") {
+        tempJoinPhoto = "";
+        document.getElementById("jnPhotoInput").value = "";
+        document.getElementById("jnPhotoPreview").style.display = "none";
+        document.getElementById("jnPhotoClearBtn").style.display = "none";
+      }
+    }
+
+    /* =========================================================================
+       5. NAVIGATION, THEME & I18N
+       ========================================================================= */
+    const I18N = {
+      ar: {
+        nav_home: "الرئيسية", nav_about: "من نحن", nav_heritage: "تراث القرقابو",
+        nav_news: "الأخبار", nav_activities: "الأنشطة", nav_events: "الفعاليات",
+        nav_gallery: "المعرض", nav_booking: "حجز الفرقة", nav_join: "الانضمام للجمعية",
+        nav_verify: "التحقق من البطاقة", nav_contact: "تواصل معنا"
+      },
+      fr: {
+        nav_home: "Accueil", nav_about: "À propos", nav_heritage: "Patrimoine Gargaou",
+        nav_news: "Actualités", nav_activities: "Activités", nav_events: "Événements",
+        nav_gallery: "Galerie", nav_booking: "Réserver la troupe", nav_join: "Adhésion",
+        nav_verify: "Vérifier carte", nav_contact: "Contact"
+      },
+      en: {
+        nav_home: "Home", nav_about: "About Us", nav_heritage: "Gargaou Heritage",
+        nav_news: "News", nav_activities: "Activities", nav_events: "Events",
+        nav_gallery: "Gallery", nav_booking: "Book Troupe", nav_join: "Join Us",
+        nav_verify: "Verify Card", nav_contact: "Contact"
+      }
+    };
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      const dict = I18N[lang] || I18N.ar;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      saveState();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      saveState();
+    }
+
+    function navigateTo(secId) {
+      if (secId === "adminPanel" && (!state.currentUser || !["admin", "supervisor"].includes(state.currentUser.role))) {
+        return openAuthModal();
+      }
+      if (secId === "memberPortal" && !state.currentUser) {
+        return openAuthModal();
+      }
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById("sec-" + secId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-link").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-sec") === secId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchAdminTab(tabId, btn) {
+      document.querySelectorAll(".admin-pane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".admin-tab").forEach((b) => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    /* =========================================================================
+       6. AUTHENTICATION & MEMBERSHIP WORKFLOW
+       ========================================================================= */
+    function openAuthModal() {
+      document.getElementById("authModal").classList.add("open");
+    }
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (AMEL_CLOUD.enabled) {
+        try {
+          const profile = await AMEL_CLOUD.signIn(identifier, password);
+          state.currentUser = profile;
+          saveState();
+          closeAuthModal();
+          renderAll();
+          showToast(`مرحباً ${profile.firstName || ""}`);
+          if (["admin", "supervisor"].includes(profile.role)) navigateTo("adminPanel");
+          else navigateTo("memberPortal");
+          return;
+        } catch (err) {
+          return showToast("⚠️ بيانات الدخول غير صحيحة في السحابة.");
+        }
+      }
+
+      const found = state.users.find((u) => (u.phone === identifier || u.email === identifier) && u.password === password);
+      if (!found) {
+        return showToast("⚠️ بيانات الدخول غير صحيحة أو الحساب غير موجود.");
+      }
+      state.currentUser = found;
+      saveState();
+      closeAuthModal();
+      renderAll();
+      navigateTo(["admin", "supervisor"].includes(found.role) ? "adminPanel" : "memberPortal");
+      showToast(`مرحباً ${found.firstName}`);
+    }
+
+    async function logoutUser() {
+      await AMEL_CLOUD.signOut();
+      state.currentUser = null;
+      saveState();
+      renderAll();
+      navigateTo("home");
+      showToast("تم تسجيل الخروج بنجاح.");
+    }
+
+    async function submitMembershipRequest(e) {
+      e.preventDefault();
+      const memberData = {
+        id: "MEM-" + Date.now(),
+        firstName: document.getElementById("jnFirstName").value.trim(),
+        lastName: document.getElementById("jnLastName").value.trim(),
+        birthDate: document.getElementById("jnBirthDate").value,
+        phone: document.getElementById("jnPhone").value.trim(),
+        email: document.getElementById("jnEmail").value.trim(),
+        password: document.getElementById("jnPassword").value,
+        photo: tempJoinPhoto || "",
+        role: "member",
+        status: "pending",
+        position: "عضو",
+        membershipNumber: ""
+      };
+
+      if (AMEL_CLOUD.enabled) {
+        try {
+          await AMEL_CLOUD.registerMember(memberData, memberData.password);
+          e.target.reset();
+          clearUploadedPhoto("join");
+          return showToast("✅ تم إرسال طلب انضمامك سحابياً وهو بانتظار اعتماد الإدارة.");
+        } catch (err) {
+          return showToast("⚠️ تعذر إنشاء الحساب السحابي (ربما رقم الهاتف مسجل مسبقاً).");
+        }
+      }
+
+      if (state.users.some((u) => u.phone === memberData.phone)) {
+        return showToast("⚠️ رقم الهاتف مسجل مسبقاً.");
+      }
+      state.users.push(memberData);
+      state.membershipRequests.push(memberData);
+      state.messages.unshift({
+        id: "MSG-" + Date.now(),
+        senderName: `${memberData.firstName} ${memberData.lastName}`,
+        phone: memberData.phone,
+        subject: "طلب انضمام جديد",
+        body: `تقدم ${memberData.firstName} ${memberData.lastName} بطلب عضوية جديد.`,
+        status: "new"
+      });
+      saveState();
+      e.target.reset();
+      clearUploadedPhoto("join");
+      renderAll();
+      showToast("✅ تم إرسال طلب الانضمام بنجاح. سيتم تفعيل حسابك بعد موافقة الإدارة.");
+    }
+
+    async function approveMembership(userId) {
+      const idx = state.users.findIndex((u) => u.id === userId || u.uid === userId);
+      if (idx === -1) return;
+      const year = new Date().getFullYear();
+      const seq = String(state.users.filter((u) => u.status === "active").length + 1).padStart(4, "0");
+      const memNum = `AMEL-${year}-${seq}`;
+
+      state.users[idx].status = "active";
+      state.users[idx].membershipNumber = memNum;
+      state.users[idx].position = state.users[idx].position || "عضو فاعل";
+      state.membershipRequests = state.membershipRequests.filter((r) => r.id !== userId && r.uid !== userId);
+
+      if (AMEL_CLOUD.enabled) {
+        const uid = state.users[idx].uid || userId;
+        await AMEL_CLOUD.db.collection("users").doc(uid).set({
+          status: "active",
+          membershipNumber: memNum,
+          position: state.users[idx].position
+        }, { merge: true });
+        await AMEL_CLOUD.db.collection("membershipRequests").doc(uid).delete().catch(() => {});
+      }
+
+      saveState();
+      renderAll();
+      showToast(`✅ تم اعتماد العضوية وتوليد الرقم: ${memNum}`);
+    }
+
+    async function rejectMembership(userId) {
+      state.membershipRequests = state.membershipRequests.filter((r) => r.id !== userId && r.uid !== userId);
+      const idx = state.users.findIndex((u) => u.id === userId || u.uid === userId);
+      if (idx !== -1) state.users[idx].status = "rejected";
+
+      if (AMEL_CLOUD.enabled) {
+        await AMEL_CLOUD.db.collection("users").doc(userId).set({ status: "rejected" }, { merge: true });
+        await AMEL_CLOUD.db.collection("membershipRequests").doc(userId).delete().catch(() => {});
+      }
+      saveState();
+      renderAll();
+      showToast("تم رفض طلب الانضمام.");
+    }
+
+    async function savePortalPhoto() {
+      if (!state.currentUser || !tempPortalPhoto) {
+        return showToast("⚠️ اختر صورة جديدة أولاً.");
+      }
+      state.currentUser.photo = tempPortalPhoto;
+      const idx = state.users.findIndex((u) => u.id === state.currentUser.id);
+      if (idx !== -1) state.users[idx].photo = tempPortalPhoto;
+
+      if (AMEL_CLOUD.enabled && state.currentUser.uid) {
+        await AMEL_CLOUD.db.collection("users").doc(state.currentUser.uid).set({
+          photo: tempPortalPhoto
+        }, { merge: true });
+      }
+      tempPortalPhoto = "";
+      saveState();
+      renderAll();
+      showToast("✅ تم تحديث صورتك الشخصية في بطاقة العضوية.");
+    }
+
+    async function promptChangePassword() {
+      const np = prompt("أدخل كلمة المرور الجديدة (6 أحرف على الأقل):");
+      if (!np || np.length < 6) return showToast("⚠️ كلمة المرور قصيرة جداً.");
+      if (AMEL_CLOUD.enabled && AMEL_CLOUD.auth.currentUser) {
+        try {
+          await AMEL_CLOUD.auth.currentUser.updatePassword(np);
+          return showToast("✅ تم تحديث كلمة المرور بنجاح.");
+        } catch (_) {
+          return showToast("⚠️ يرجى إعادة تسجيل الدخول قبل تغيير كلمة المرور.");
+        }
+      }
+      if (state.currentUser) {
+        state.currentUser.password = np;
+        const idx = state.users.findIndex((u) => u.id === state.currentUser.id);
+        if (idx !== -1) state.users[idx].password = np;
+        saveState();
+        showToast("✅ تم تحديث كلمة المرور.");
+      }
+    }
+
+    /* =========================================================================
+       7. DIGITAL MEMBERSHIP CARD (QR + PNG + PDF PRINT)
+       ========================================================================= */
+    function buildMemberCardHTML(member, qrContainerId) {
+      const logoMarkup = state.logoDataUrl
+        ? `<img src="${state.logoDataUrl}" alt="Logo" />`
+        : DEFAULT_EMBLEM_SVG;
+      const photoMarkup = member.photo
+        ? `<img src="${member.photo}" class="id-member-photo" alt="Member" />`
+        : `<div class="id-member-photo" style="display:flex;align-items:center;justify-content:center;color:#8f1d24;font-weight:900;">صورة</div>`;
+
+      return `
+        <div class="id-card-preview" id="printableMemberCard">
+          <div class="id-card-top">
+            <div class="id-card-logo">${logoMarkup}</div>
+            <div style="text-align:center;flex:1;">
+              <div style="font-weight:900;font-size:0.95rem;">جمعية الأمل الثقافية قرقابو تيطاوين لخراص</div>
+              <div style="font-size:0.72rem;opacity:0.9;">Association Culturelle El Amel - Gargaou</div>
+              <div style="font-size:0.75rem;color:#fde047;font-weight:800;margin-top:2px;">بطاقة عضوية رسمية</div>
+            </div>
+          </div>
+          <div class="id-card-body">
+            ${photoMarkup}
+            <div style="flex:1;font-size:0.84rem;">
+              <div style="font-weight:900;font-size:1rem;">${member.firstName} ${member.lastName}</div>
+              <div>الصفة: <strong>${member.position || "عضو"}</strong></div>
+              <div>رقم العضوية: <strong dir="ltr">${member.membershipNumber || "قيد الاعتماد"}</strong></div>
+              <div>الهاتف: <span dir="ltr">${member.phone || ""}</span></div>
+              <div>الحالة: <strong>${member.status === "active" ? "مفعّلة ✓" : "بانتظار التفعيل"}</strong></div>
+            </div>
+            <div class="id-qr-box" id="${qrContainerId}"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQRInto(elementId, text) {
+      const el = document.getElementById(elementId);
+      if (!el || !window.QRCode) return;
+      el.innerHTML = "";
+      new QRCode(el, {
+        text: text || "AMEL-TAWAT",
+        width: 72,
+        height: 72,
+        colorDark: "#1c1917",
+        colorLight: "#ffffff"
+      });
+    }
+
+    function verifyMembershipByNumber() {
+      const q = document.getElementById("verifyInput").value.trim().toUpperCase();
+      const box = document.getElementById("verifyResultBox");
+      if (!q) return;
+      const found = state.users.find((u) => (u.membershipNumber || "").toUpperCase() === q);
+      if (!found) {
+        box.innerHTML = `<div class="empty-state" style="border-color:var(--danger);color:var(--danger);">❌ لم يتم العثور على بطاقة عضوية مطابقة للرقم المدخل.</div>`;
+        return;
+      }
+      box.innerHTML = buildMemberCardHTML(found, "verifyQrBox");
+      const verifyUrl = `${location.origin}${location.pathname}?verify=${encodeURIComponent(found.membershipNumber)}`;
+      renderQRInto("verifyQrBox", verifyUrl);
+    }
+
+    function downloadMemberCardPNG() {
+      const m = state.currentUser;
+      if (!m) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 880;
+      canvas.height = 520;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 880, 520);
+      grad.addColorStop(0, "#6b1218");
+      grad.addColorStop(0.6, "#8f1d24");
+      grad.addColorStop(1, "#b88424");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 880, 520);
+
+      ctx.strokeStyle = "#f4d078";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(12, 12, 856, 496);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Cairo, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("جمعية الأمل الثقافية قرقابو تيطاوين لخراص", 820, 68);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 22px Cairo, sans-serif";
+      ctx.fillText("بطاقة عضوية رقمية رسمية", 820, 108);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 30px Cairo, sans-serif";
+      ctx.fillText(`${m.firstName} ${m.lastName}`, 620, 195);
+
+      ctx.font = "22px Cairo, sans-serif";
+      ctx.fillText(`الصفة: ${m.position || "عضو"}`, 620, 245);
+      ctx.fillText(`رقم العضوية: ${m.membershipNumber || "قيد الاعتماد"}`, 620, 290);
+      ctx.fillText(`الهاتف: ${m.phone || ""}`, 620, 335);
+      ctx.fillText(`الحالة: ${m.status === "active" ? "مفعّلة ومعتمدة" : "قيد المراجعة"}`, 620, 380);
+
+      const finishDownload = () => {
+        const link = document.createElement("a");
+        link.download = `Amel-Card-${m.membershipNumber || m.firstName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("🖼️ تم تحميل بطاقة العضوية بصيغة PNG.");
+      };
+
+      if (m.photo) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 650, 160, 170, 200);
+          finishDownload();
+        };
+        img.onerror = finishDownload;
+        img.src = m.photo;
+      } else {
+        finishDownload();
+      }
+    }
+
+    function printMemberCardPDF() {
+      const cardEl = document.getElementById("printableMemberCard");
+      if (!cardEl) return;
+      const w = window.open("", "_blank", "width=760,height=600");
+      w.document.write(`
+        <html dir="rtl" lang="ar">
+        <head><title>بطاقة العضوية - جمعية الأمل</title>
+        <style>
+          body { font-family: Tahoma, sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; background:#f5f5f4; }
+          .card { width:460px; border-radius:20px; background:#8f1d24; color:#fff; border:4px solid #c8962e; padding:22px; }
+        </style>
+        </head>
+        <body><div class="card">${cardEl.innerHTML}</div>
+        <script>window.onload = () => { window.print(); };<\/script>
+        </body></html>
+      `);
+      w.document.close();
+    }
+
+    /* =========================================================================
+       8. BOOKINGS + INTERNAL ADMIN ALERT + WHATSAPP (0673788284 & 0696061765)
+       ========================================================================= */
+    function formatInternationalDz(num) {
+      const digits = String(num || "").replace(/\D+/g, "");
+      if (digits.startsWith("0")) return "213" + digits.slice(1);
+      if (digits.startsWith("213")) return digits;
+      return "213" + digits;
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const eventDate = document.getElementById("bkEventDate").value;
+      const conflict = state.bookings.find((b) => b.eventDate === eventDate && b.status === "confirmed");
+      if (conflict) {
+        return showToast("⚠️ عذراً، هذا التاريخ محجوز ومؤكد مسبقاً. يرجى اختيار تاريخ آخر.");
+      }
+
+      const booking = {
+        id: "BK-" + Date.now(),
+        clientType: document.getElementById("bkClientType").value,
+        clientName: document.getElementById("bkClientName").value.trim(),
+        phone: document.getElementById("bkPhone").value.trim(),
+        eventType: document.getElementById("bkEventType").value.trim(),
+        eventDate,
+        eventTime: document.getElementById("bkEventTime").value.trim(),
+        location: document.getElementById("bkLocation").value.trim(),
+        notes: document.getElementById("bkNotes").value.trim(),
+        status: "new_request"
+      };
+
+      state.bookings.unshift(booking);
+      state.messages.unshift({
+        id: "MSG-" + Date.now(),
+        senderName: booking.clientName,
+        phone: booking.phone,
+        subject: `طلب حجز فرقة (${booking.eventType})`,
+        body: `الجهة: ${booking.clientType} | التاريخ: ${booking.eventDate} (${booking.eventTime}) | المكان: ${booking.location} | ملاحظات: ${booking.notes || "لا يوجد"}`,
+        status: "new"
+      });
+      saveState();
+
+      if (AMEL_CLOUD.enabled) {
+        await AMEL_CLOUD.syncBooking(booking);
+      }
+
+      const waMsg = [
+        "السلام عليكم ورحمة الله،",
+        "طلب حجز جديد لفرقة جمعية الأمل الثقافية قرقابو تيطاوين لخراص:",
+        `• المرجع: ${booking.id}`,
+        `• صاحب الطلب: ${booking.clientName} (${booking.clientType})`,
+        `• الهاتف: ${booking.phone}`,
+        `• المناسبة: ${booking.eventType}`,
+        `• التاريخ والتوقيت: ${booking.eventDate} (${booking.eventTime})`,
+        `• المكان: ${booking.location}`,
+        booking.notes ? `• ملاحظات: ${booking.notes}` : ""
+      ].filter(Boolean).join("
+");
+
+      lastBookingWaText = waMsg;
+      const encoded = encodeURIComponent(waMsg);
+      const waNum1 = formatInternationalDz(state.wa1 || "0673788284");
+      const waNum2 = formatInternationalDz(state.wa2 || "0696061765");
+
+      document.getElementById("waLink1").href = `https://wa.me/${waNum1}?text=${encoded}`;
+      document.getElementById("waLink2").href = `https://wa.me/${waNum2}?text=${encoded}`;
+      document.getElementById("bookingReceiptSummary").textContent =
+        `المرجع: ${booking.id} — تم تسجيل طلبك وإشعار الإدارة داخل النظام. يمكنك الآن إرسال تفاصيل الحجز مباشرة إلى واتساب الإدارة:`;
+      document.getElementById("bookingReceiptBox").style.display = "block";
+
+      e.target.reset();
+      renderAll();
+      showToast("✅ وصل طلب الحجز للإدارة وتم تجهيز روابط الواتساب.");
+    }
+
+    function copyBookingWhatsAppText() {
+      if (!lastBookingWaText) return;
+      navigator.clipboard.writeText(lastBookingWaText);
+      showToast("📋 تم نسخ نص طلب الحجز.");
+    }
+
+    async function updateBookingStatus(bookingId, newStatus) {
+      const idx = state.bookings.findIndex((b) => b.id === bookingId);
+      if (idx === -1) return;
+      state.bookings[idx].status = newStatus;
+      if (AMEL_CLOUD.enabled) {
+        await AMEL_CLOUD.db.collection("bookings").doc(bookingId).set({ status: newStatus }, { merge: true });
+      }
+      saveState();
+      renderAll();
+      showToast("تم تحديث حالة الحجز.");
+    }
+
+    function saveWhatsAppNumbers() {
+      state.wa1 = document.getElementById("setWa1").value.trim() || "0673788284";
+      state.wa2 = document.getElementById("setWa2").value.trim() || "0696061765";
+      saveState();
+      AMEL_CLOUD.syncSettings();
+      showToast("✅ تم حفظ أرقام الواتساب المعتمدة.");
+    }
+
+    /* =========================================================================
+       9. CONTENT & PUBLIC CONTACT
+       ========================================================================= */
+    async function addPublicContentItem(e) {
+      e.preventDefault();
+      const item = {
+        id: "CNT-" + Date.now(),
+        category: document.getElementById("cntCategory").value,
+        title: document.getElementById("cntTitle").value.trim(),
+        date: document.getElementById("cntDate").value || new Date().toISOString().slice(0, 10),
+        mediaUrl: document.getElementById("cntMediaUrl").value.trim(),
+        body: document.getElementById("cntBody").value.trim()
+      };
+      state.content.unshift(item);
+      if (AMEL_CLOUD.enabled) {
+        await AMEL_CLOUD.db.collection("publicContent").doc(item.id).set(item);
+      }
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast("✅ تم نشر المحتوى بنجاح.");
+    }
+
+    async function deletePublicContentItem(id) {
+      state.content = state.content.filter((c) => c.id !== id);
+      if (AMEL_CLOUD.enabled) {
+        await AMEL_CLOUD.db.collection("publicContent").doc(id).delete().catch(() => {});
+      }
+      saveState();
+      renderAll();
+      showToast("تم حذف العنصر.");
+    }
+
+    async function submitPublicContact(e) {
+      e.preventDefault();
+      const msg = {
+        id: "MSG-" + Date.now(),
+        senderName: document.getElementById("ctName").value.trim(),
+        phone: document.getElementById("ctPhone").value.trim(),
+        subject: "رسالة تواصل عامة",
+        body: document.getElementById("ctMessage").value.trim(),
+        status: "new"
+      };
+      state.messages.unshift(msg);
+      if (AMEL_CLOUD.enabled) {
+        await AMEL_CLOUD.db.collection("messages").add({
+          ...msg,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast("✅ تم إرسال رسالتك إلى إدارة الجمعية.");
+    }
+
+    /* =========================================================================
+       10. RENDERERS
+       ========================================================================= */
+    function renderBranding() {
+      const markup = state.logoDataUrl
+        ? `<img src="${state.logoDataUrl}" alt="شعار الجمعية" />`
+        : DEFAULT_EMBLEM_SVG;
+      document.getElementById("navLogoContainer").innerHTML = markup;
+      document.getElementById("heroLogoContainer").innerHTML = markup;
+      document.getElementById("setWa1").value = state.wa1 || "0673788284";
+      document.getElementById("setWa2").value = state.wa2 || "0696061765";
+    }
+
+    function renderContentCards(category, containerId, emptyText) {
+      const el = document.getElementById(containerId);
+      const items = state.content.filter((c) => c.category === category);
+      if (!items.length) {
+        el.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">${emptyText}</div>`;
+        return;
+      }
+      el.innerHTML = items.map((item) => `
+        <div class="card">
+          <span class="badge badge-info">${item.date || ""}</span>
+          <h3 style="margin:0.5rem 0;color:var(--primary);">${item.title}</h3>
+          <p style="font-size:0.9rem;color:var(--text-muted);">${item.body}</p>
+          ${item.mediaUrl ? `<a href="${item.mediaUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-gold" style="margin-top:0.75rem;">🔗 مشاهدة الرابط / الفيديو</a>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderBranding();
+
+      const u = state.currentUser;
+      document.getElementById("authActionBtn").style.display = u ? "none" : "inline-flex";
+      document.getElementById("logoutBtn").style.display = u ? "inline-flex" : "none";
+      document.getElementById("navMemberPortal").style.display = u ? "inline-block" : "none";
+      document.getElementById("navAdminPanel").style.display =
+        u && ["admin", "supervisor"].includes(u.role) ? "inline-block" : "none";
+
+      const activeMembers = state.users.filter((m) => m.status === "active");
+      document.getElementById("statMembersCount").textContent = activeMembers.length;
+      document.getElementById("statEventsCount").textContent = state.content.filter((c) => c.category === "events").length;
+      document.getElementById("statNewsCount").textContent = state.content.filter((c) => c.category === "news").length;
+
+      renderContentCards("news", "newsContainer", "لا توجد أخبار منشورة حالياً.");
+      renderContentCards("activities", "activitiesContainer", "لا توجد أنشطة منشورة حالياً.");
+      renderContentCards("events", "eventsContainer", "لا توجد فعاليات مجدولة حالياً.");
+      renderContentCards("gallery", "galleryContainer", "المعرض فارغ حالياً. يمكن للإدارة إضافة صور أو روابط يوتيوب من لوحة التحكم.");
+
+      const latestNews = state.content.filter((c) => c.category === "news").slice(0, 3);
+      document.getElementById("homeNewsList").innerHTML = latestNews.length
+        ? latestNews.map((n) => `<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);"><strong>${n.title}</strong><div style="font-size:0.82rem;color:var(--text-muted);">${n.date}</div></div>`).join("")
+        : "لا توجد أخبار منشورة حالياً. ستظهر هنا فور إضافتها من لوحة الإدارة.";
+
+      const latestEvents = state.content.filter((c) => c.category === "events").slice(0, 3);
+      document.getElementById("homeEventsList").innerHTML = latestEvents.length
+        ? latestEvents.map((ev) => `<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);"><strong>${ev.title}</strong><div style="font-size:0.82rem;color:var(--text-muted);">${ev.date}</div></div>`).join("")
+        : "لا توجد فعاليات مجدولة حالياً.";
+
+      if (u) {
+        document.getElementById("mpStatusBadge").textContent = u.status === "active" ? "عضوية مفعّلة" : "قيد المراجعة";
+        document.getElementById("mpInfoBox").innerHTML = `
+          <p><strong>الاسم الكامل:</strong> ${u.firstName || ""} ${u.lastName || ""}</p>
+          <p><strong>الصفة:</strong> ${u.position || "عضو"}</p>
+          <p><strong>رقم العضوية:</strong> <span dir="ltr">${u.membershipNumber || "سيظهر بعد اعتماد الإدارة"}</span></p>
+          <p><strong>رقم الهاتف:</strong> <span dir="ltr">${u.phone || ""}</span></p>
+        `;
+        document.getElementById("memberCardRenderArea").innerHTML = buildMemberCardHTML(u, "memberPortalQr");
+        const verifyUrl = `${location.origin}${location.pathname}?verify=${encodeURIComponent(u.membershipNumber || u.id)}`;
+        renderQRInto("memberPortalQr", verifyUrl);
+      }
+
+      const reqs = state.membershipRequests;
+      document.getElementById("badgeReqCount").textContent = reqs.length;
+      document.getElementById("adminRequestsList").innerHTML = reqs.length
+        ? `<div class="table-wrap"><table><thead><tr><th>العضو</th><th>الهاتف</th><th>تاريخ الميلاد</th><th>إجراء</th></tr></thead><tbody>
+            ${reqs.map((r) => `<tr>
+              <td>${r.firstName} ${r.lastName}</td>
+              <td dir="ltr">${r.phone}</td>
+              <td>${r.birthDate || "-"}</td>
+              <td>
+                <button class="btn btn-sm btn-emerald" onclick="approveMembership('${r.uid || r.id}')">✓ موافقة وتفعيل</button>
+                <button class="btn btn-sm btn-danger" onclick="rejectMembership('${r.uid || r.id}')">✕ رفض</button>
+              </td>
+            </tr>`).join("")}
+          </tbody></table></div>`
+        : `<div class="empty-state">لا توجد طلبات انضمام معلقة حالياً.</div>`;
+
+      document.getElementById("adminMembersList").innerHTML = state.users.length
+        ? `<div class="table-wrap"><table><thead><tr><th>الاسم</th><th>رقم العضوية</th><th>الهاتف</th><th>الحالة</th></tr></thead><tbody>
+            ${state.users.map((m) => `<tr>
+              <td>${m.firstName} ${m.lastName}</td>
+              <td dir="ltr">${m.membershipNumber || "-"}</td>
+              <td dir="ltr">${m.phone || "-"}</td>
+              <td><span class="badge ${m.status === "active" ? "badge-active" : "badge-pending"}">${m.status === "active" ? "مفعّل" : m.status}</span></td>
+            </tr>`).join("")}
+          </tbody></table></div>`
+        : `<div class="empty-state">لا يوجد أعضاء مسجلون بعد.</div>`;
+
+      document.getElementById("badgeBkCount").textContent = state.bookings.length;
+      document.getElementById("adminBookingsList").innerHTML = state.bookings.length
+        ? `<div class="table-wrap"><table><thead><tr><th>المرجع</th><th>صاحب الطلب</th><th>المناسبة</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+            ${state.bookings.map((b) => {
+              const waText = encodeURIComponent(`تأكيد بخصوص طلب الحجز ${b.id} (${b.eventType} بتاريخ ${b.eventDate}) - جمعية الأمل الثقافية`);
+              return `<tr>
+                <td dir="ltr">${b.id}</td>
+                <td>${b.clientName}<br><small dir="ltr">${b.phone}</small></td>
+                <td>${b.eventType}<br><small>${b.location}</small></td>
+                <td>${b.eventDate}</td>
+                <td><span class="badge ${b.status === "confirmed" ? "badge-confirmed" : "badge-pending"}">${b.status}</span></td>
+                <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-emerald" onclick="updateBookingStatus('${b.id}','confirmed')">تأكيد</button>
+                  <button class="btn btn-sm btn-danger" onclick="updateBookingStatus('${b.id}','cancelled')">إلغاء</button>
+                  <a href="https://wa.me/${formatInternationalDz(state.wa1)}?text=${waText}" target="_blank" class="btn btn-sm btn-whatsapp">واتساب 1</a>
+                  <a href="https://wa.me/${formatInternationalDz(state.wa2)}?text=${waText}" target="_blank" class="btn btn-sm btn-whatsapp">واتساب 2</a>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody></table></div>`
+        : `<div class="empty-state">لا توجد طلبات حجز مسجلة حالياً.</div>`;
+
+      document.getElementById("adminContentList").innerHTML = state.content.length
+        ? state.content.map((c) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem;border-bottom:1px solid var(--border);">
+              <div><strong>[${c.category}]</strong> ${c.title} <small>(${c.date})</small></div>
+              <button class="btn btn-sm btn-danger" onclick="deletePublicContentItem('${c.id}')">حذف</button>
+            </div>
+          `).join("")
+        : `<div class="empty-state">لا يوجد محتوى منشور بعد.</div>`;
+
+      document.getElementById("badgeMsgCount").textContent = state.messages.length;
+      document.getElementById("adminMessagesList").innerHTML = state.messages.length
+        ? state.messages.map((m) => `
+            <div class="stat-box" style="margin-bottom:0.75rem;">
+              <strong>${m.subject || "رسالة"}</strong> — <span>${m.senderName}</span> (<span dir="ltr">${m.phone || ""}</span>)
+              <p style="font-size:0.88rem;margin-top:0.35rem;">${m.body}</p>
+            </div>
+          `).join("")
+        : `<div class="empty-state">صندوق الرسائل والتنبيهات فارغ حالياً.</div>`;
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    (function initPlatform() {
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
+      document.getElementById("langSelect").value = state.lang || "ar";
+      setLanguage(state.lang || "ar");
+
+      const savedCfg = AMEL_CLOUD.getConfig();
+      if (savedCfg) {
+        document.getElementById("fbApiKey").value = savedCfg.apiKey || "";
+        document.getElementById("fbAuthDomain").value = savedCfg.authDomain || "";
+        document.getElementById("fbProjectId").value = savedCfg.projectId || "";
+        document.getElementById("fbStorageBucket").value = savedCfg.storageBucket || "";
+        document.getElementById("fbSenderId").value = savedCfg.messagingSenderId || "";
+        document.getElementById("fbAppId").value = savedCfg.appId || "";
+      }
+
+      AMEL_CLOUD.init();
+      renderAll();
+
+      const params = new URLSearchParams(location.search);
+      const verifyCode = params.get("verify");
+      if (verifyCode) {
+        navigateTo("verify");
+        document.getElementById("verifyInput").value = verifyCode;
+        verifyMembershipByNumber();
+      }
+    })();
+  </script>
+</body>
+</html>
